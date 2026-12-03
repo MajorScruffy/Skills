@@ -1,0 +1,43 @@
+---
+name: read-pdf
+description: Extract and read text from a PDF while automatically redacting financial identifiers, card/account numbers, amounts, and PII before exposing output to the agent. Use when debugging or inspecting PDF layout/text instead of raw pdftotext or unredacted Python scripts.
+---
+
+# Read PDF (Sanitized)
+
+Use [read_pdf.py](read_pdf.py) whenever you need to read text from a PDF that may contain sensitive personal or financial information.
+
+- **Never** run `pdftotext`, `strings`, or ad-hoc `pymupdf` one-liners on financial or personal PDFs.
+- **Prefer `pdf-validation`** when you only need yes/no verification of an expected value without reading surrounding text.
+- **Supply custom PII terms when available:** Pass `--redact-file <path>` (or set `READ_PDF_REDACT_FILE`) pointing to a private file outside any repository containing personal names, employer names, or custom identifiers (one literal per line) so free-form names are redacted too.
+
+## Setup
+
+Create a dedicated Python virtual environment inside this skill directory (run from the folder containing this `SKILL.md`):
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+## Usage
+
+Run from this skill directory (or pass absolute paths to `.venv/bin/python` and `read_pdf.py`):
+
+```bash
+.venv/bin/python -X utf8 read_pdf.py --file /path/to/document.pdf --pages 1-2
+```
+
+Options:
+- `--file PATH`: Exact local PDF file path (required).
+- `--pages SPEC`: Optional one-based page selection (e.g. `1`, `1-3`, `1,3`).
+- `--redact-file PATH`: Optional private file of extra literal strings to redact (one per line; `#` lines ignored). Also reads `READ_PDF_REDACT_FILE` env var if set.
+- `--keep-amounts`: Keep currency amounts unredacted (by default amounts are replaced with `[REDACTED:AMOUNT]`).
+- `--max-chars N`: Maximum total sanitized characters returned (default `20000`).
+
+## Output and safety rules
+
+- Returns a single JSON object with `status`, `warnings`, `errors`, `pages`, `truncated`, and `pagesContent` (`[{ "page": 1, "text": "..." }]`).
+- Automatically redacts card numbers, IBANs, labeled account/routing/reference numbers, government IDs (SIN/SSN), emails, phone numbers, postal codes, street addresses, long numbers, and currency amounts (preserving dates and headings).
+- Password-protected PDFs fail closed with `PASSWORD_PROTECTED` and return no text.
+- Source PDFs are never modified, and no images or raw text files are written to disk.
