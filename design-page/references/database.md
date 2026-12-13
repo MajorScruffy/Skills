@@ -24,7 +24,7 @@ A record type with no links stays on the diagram. Keep every line outside the bo
 
 ## Fields
 
-Under the schema diagram, one card per record type. One sentence per field for what that field holds. Every field drawn above appears here.
+Under the schema diagram, one card per record type. Write one clear, natural sentence per field explaining what it holds (including units and sign conventions where relevant). Every field drawn above appears here.
 
 ## Check
 

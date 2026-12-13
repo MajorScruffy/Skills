@@ -28,7 +28,7 @@ The page runs top to bottom:
 
 1. **Flow.** Boxes are the stages or components. An arrow is the path between them, labeled with what moves or what happens. Show a branch only where the feature branches. Draw the lines after the boxes so each arrow stays visible.
 
-2. **Architecture.** A few short paragraphs, a few sentences each. The subject of each sentence is the system or a component. One topic per paragraph: what that part is responsible for, which copy wins when two exist, the order of the work, or the rule that changes the outcome. This section names components and rules, not rates, box numbers, or other policy figures.
+2. **Architecture.** Write this as documentation: one explanation of how the feature works, in clear, natural English (avoid code identifiers, not normal domain terms), 400 words or fewer. Shorter is better. Follow the work from where it starts to where it ends. The next sentence follows from the one before it, and the next paragraph follows from the one before it. Write in active voice: name the part that acts and what it does next. When two copies of the same records exist, say which one wins. Name a rule only for the fields it uses. Leave out rates, box numbers, and other policy figures. A paragraph has no label.
 
 3. **Type detail.** Add what the matching reference file specifies, in the order that file gives. Skip this section when no reference applies.
 
@@ -38,9 +38,9 @@ Done when the file stands alone and the flow sits above the architecture text.
 
 ## 3. Check it
 
-Serve the file over HTTP and open it in a browser. At desktop width, and in dark mode, each arrow is visible and no label covers a line, a box, or another label. Read the architecture against the code. Keep a sentence only when the code does that, and name a rule only for the fields it uses. Apply any extra check from a reference you used. Then open the file for the user.
+Serve the file over HTTP and open it in a browser. At desktop width, and in dark mode, each arrow is visible and no label covers a line, a box, or another label. Read the architecture against the code. Keep a sentence only when the code does that, and name a rule only for the fields it uses. Count the words. More than 400 is too long, and a shorter explanation is better. If a paragraph does not follow from the one before it, rewrite the section as one explanation. Apply any extra check from a reference you used. Then open the file for the user.
 
-Done when the picture matches the list from step 1 and every architecture sentence is true of the code.
+Done when the picture matches the list from step 1, the architecture is one explanation of 400 words or fewer, and every sentence is true of the code.
 
 ## 4. Learn a diagram type
 
