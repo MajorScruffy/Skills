@@ -8,7 +8,6 @@ description: Extract and read text from a PDF while masking card and account num
 Use [read_pdf.py](read_pdf.py) whenever you need to read text from a PDF that may contain sensitive personal or financial information.
 
 - **Never** run `pdftotext`, `strings`, or ad-hoc `pymupdf` one-liners on financial or personal PDFs.
-- **Prefer `pdf-validation`** when you only need yes/no verification of an expected value without reading surrounding text.
 - **Supply custom PII terms when available:** Pass `--redact-file <path>` (or set `READ_PDF_REDACT_FILE`) pointing to a private file outside any repository containing personal names, employer names, or custom identifiers (one literal per line) so free-form names are redacted too.
 
 ## Setup

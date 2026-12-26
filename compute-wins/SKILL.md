@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Compute wins
 
-Find where this codebase, or the way agents work in it, is bottlenecked by CPU, RAM, or compute availability. Each measured win becomes its own PR.
+Find where this codebase is bottlenecked by CPU, RAM, or build/compute availability. (For product runtime UX use `10x-win-hunt`; for agent tool waits use `tool-call-wins`.) Each measured win becomes its own PR.
 
 ## Evidence
 
@@ -27,4 +27,4 @@ Done when every win from Evidence has an open PR.
 
 ## Report
 
-List the open PRs largest win first. Within the same win size, low risk comes before high risk. That list is the end of the hunt.
+List the open PRs largest win first. Within the same win size, low risk comes before high risk. Ask before merging any PR.

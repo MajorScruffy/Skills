@@ -46,10 +46,10 @@ Done when the picture matches the list from step 1, the architecture is one expl
 
 When no reference file applied, revise the page from the user's comments and open it again. A request for a change is another revision. When the user says the page is right, save the diagram type.
 
-Write `references/<type>.md` in `~/Work/skills/design-page`. Give it four parts: when to read the file, what to list, what to draw and where it sits on the page, and what to check. Record rules that are true for every design of that type and that this skill does not already state. Leave the feature's names in the HTML page.
+Write `references/<type>.md` in `~/Work/Skills/design-page`. Give it four parts: when to read the file, what to list, what to draw and where it sits on the page, and what to check. Record rules that are true for every design of that type and that this skill does not already state. Leave the feature's names in the HTML page.
 
-Copy the skill folder to `~/.grok/skills/design-page`, `~/.cursor/skills/design-page`, `~/.config/opencode/skills/design-page`, and `~/.gemini/config/skills/design-page`. Tell the user the type name and the rules saved.
+Run `~/Work/Mac/sync.sh apply` to update the installed copies. Tell the user the type name and the rules saved.
 
-Done when the new file is in the catalog and those installed copies, and a later page of that type can follow it without the feature just drawn.
+Done when the new file is in the catalog and synced, and a later page of that type can follow it without the feature just drawn.
 
 When the user confirms a change to an existing type's diagram, update that reference the same way. When the change applies to every page, update this `SKILL.md` instead.

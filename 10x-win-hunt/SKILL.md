@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 A 10x or larger performance win is hiding in the runtime. Find it by measuring. File the smaller wins on the way.
 
+## Scope
+
+Product runtime latency and memory (startup, rendering, network, database, background work), chasing ≥10x wins. Use `cost-wins` for spend/waste, `compute-wins` for CPU/RAM/build bottlenecks, `tool-call-wins` for agent tool waits, and `ci-wins` for CI wall time.
+
 ## Hunt
 
 Send subagents across startup, rendering, network, database, memory, and background work. A candidate carries a measurement of what that path does today.
@@ -29,4 +33,4 @@ Send any PR above low risk back to the agent that owns it. Keep the lower risk w
 
 The next pass hunts the same surfaces for a win larger than the best one already open.
 
-A pass that does not beat that best ends the hunt. Deliver the rank: largest win first, and within the same win size, low risk before high risk.
+A pass that does not beat that best ends the hunt. Deliver the rank: largest win first, and within the same win size, low risk before high risk. Ask before merging any PR.

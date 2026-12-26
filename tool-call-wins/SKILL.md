@@ -29,4 +29,4 @@ Done when every win from Evidence has an open PR.
 
 ## Report
 
-List the open PRs largest win first. Within the same win size, low risk comes before high risk. Keep the ten-times mark on the PRs that have it. That list is the end of the hunt.
+List the open PRs largest win first. Within the same win size, low risk comes before high risk. Keep the ten-times mark on the PRs that have it. Ask before merging any PR.

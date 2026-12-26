@@ -20,9 +20,10 @@ If a simpler form achieves the same outcome, that form is required. Prefer the s
 
 Scope: symbols and files **introduced or modified in the session diff** (`git diff --cached` plus any unstaged fixes from this pass). Do not nitpick unchanged pre-existing code unless the change makes it redundant.
 
-## Exception: parameterized tests
+## Exceptions
 
-Do **not** treat parameterized tests as blockers. Do not convert `#[test_case(...)]` (or equivalent) to `for` loops, or split them into duplicate `#[test]` functions solely because a loop could express the same cases. Parameterized tests are the simple pattern.
+- **Parameterized tests:** Do not convert `#[test_case(...)]` (or equivalent) to `for` loops, or split them into duplicate `#[test]` functions solely because a loop could express the same cases.
+- **Large-file decomposition:** Do not treat extracting helpers/modules to keep a file under 1,000 lines (`review-code-quality`) as a deletion-test blocker.
 
 ## Three Tests (in order)
 

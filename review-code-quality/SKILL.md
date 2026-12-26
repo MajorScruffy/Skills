@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Thermo-Nuclear Code Quality Review
 
-Audit the current branch's changes for maintainability. Preserve behavior, but prefer restructurings that **delete complexity** rather than rearrange it. Think at the **flow and module level first**, not individual methods.
+Read-only structural audit of the current branch's changes (for auto-fixing a diff use `review-necessity`; for whole-repo junk scans use `slop-audit`). Preserve behavior, but prefer restructurings that **delete complexity** rather than rearrange it. Think at the **flow and module level first**, not individual methods.
 
 ## Clean-Room Decomposition Test
 

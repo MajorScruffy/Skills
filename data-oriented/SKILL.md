@@ -8,55 +8,39 @@ description: >
 
 # Data-oriented
 
-Programs transform data. Types fall out of the loop.
+Programs transform data. Know the record count, lifetime, and access pattern
+before adding abstractions. Avoid needless allocations and pointer chases.
 
-## Persistence
-
-ACTIVE EVERY RESPONSE. Still active if unsure. Off only: "stop data-oriented"
-/ "normal mode".
+Apply the full machinery below when data is **hot or large** (loops, batches,
+simulations, renderers). Small, cold records (CRUD, UI, one-off config) stay
+ordinary code — extra tables, IDs, or SoA there are the bug.
 
 ## Process
 
-Do not write types until 1–4 each have a concrete answer. Then write only
-that code.
+Answer 1–4 before defining types:
 
-1. **Data sheet** — every record the change touches: how many (typical, max,
-   cap), bytes, how often, access (scan / lookup / insert / delete), which
-   fields the hot loop touches together, lifetime, producer → consumer.
-   Existing tables in this codebase that already hold this data → use them.
-2. **Inner loop** — the transform the CPU should run: bytes in, bytes out,
-   count. Name it after the bytes (`integrate_velocities`, `cull_visible`).
-3. **Layout** — homogeneous arrays. AoS when the loop uses most fields; SoA
-   when it uses one or two of many; hot fields together, cold elsewhere.
-   Done when a reader can say which array each field lives in.
-4. **Caps** — a number for `MAX_*`. Allocate outside the transform. Free with
+1. **Data sheet** — count (typical, max, cap), bytes, frequency, access
+   pattern, hot fields touched together, lifetime, producer → consumer. Reuse
+   existing tables first.
+2. **Inner loop** — bytes in, bytes out, count. Name it after the bytes
+   (`integrate_velocities`, `cull_visible`).
+3. **Layout** — homogeneous arrays. AoS when the loop reads most fields; SoA
+   when it reads one or two of many; hot fields together, cold elsewhere.
+4. **Caps** — pick `MAX_*`, allocate outside the transform, free with
    swap-remove, arena reset, or generational handles.
 
 ## Rules
 
-- The unit of work is a batch. `n = 1` still calls the batch API.
-- An entity is an integer. Its fields live in tables keyed by that id.
+- Unit of work is a batch (`n = 1` still calls the batch API).
+- Entities are integer IDs indexing into field tables; wrap IDs in distinct
+  types (`data-integrity`) wherever mixing tables would be a bug.
 - Presence is a table. Scan the smaller table; partition, then stream.
-- Same data, same code. Unlike records live in another array, not under a
-  base type.
-- A stage writes a table the next stage reads.
-- Cost is cache lines, branches, allocations, and pointer chases. A chase is
-  allowed when the data requires it.
-- Different data is a different problem.
+- Unlike records live in separate arrays, not under a base type.
+- Each stage writes a table the next stage reads.
 
 ## Output
 
-Code first. One line per table if the sheet is not obvious from the code:
+Code first. Add one line per table when the sheet is not obvious:
 `pos n≤4096 stride=12B scan=1/frame`.
-Arrays until the sheet names more tables than you can keep as arrays.
 
-## Boundaries
-
-Few-and-cold records (CRUD, UI, one-off config) stay ordinary code. Extra
-tables, IDs, or SoA for small cold data are the bug.
-
-User wants objects → write the objects, one line naming the table form.
-
-Ponytail (if active) picks the lazy solution; this skill picks the layout.
-
-On every coding turn: sheet, loop, layout, caps, then the code.
+If the user asks for objects, write objects and add one line naming the table form.

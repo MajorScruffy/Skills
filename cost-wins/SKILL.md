@@ -22,12 +22,15 @@ Done when every idea is either refuted, with the reason, or still standing.
 
 ## PRs
 
-One small PR per survivor. Each gets its own subagent, before and after numbers, and a watcher until CI is green and review comments are handled.
+One small PR per survivor, each in its own worktree, with a watcher until CI is green and review comments are handled. The description opens with `COST WINS`, then:
 
-Merge a win that has no downside. Leave billing, auth, migrations, and deleting data for the user.
+- Win: the before number and the after number
+- Risk: high, medium, or low
+
+Ask before merging any PR. Flag billing, auth, migrations, and deleting data explicitly.
 
 ## Again
 
 When the list is empty, ask a fresh subagent how else to trim database trips, and run Find through PRs on what it returns.
 
-Stop when two rounds in a row ship nothing. Deliver what merged, what is open, and what is waiting on the user.
+Stop when two rounds in a row ship nothing. Rank open PRs largest win first, low risk before high risk inside the same win size.

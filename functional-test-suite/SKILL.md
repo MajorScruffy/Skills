@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Functional Test Suite
 
-Build a **functional** test suite: real dispatch and orchestration through the project's normal entrypoint (subprocess or in-process server), with **every dependency outside the process** faked or stubbed.
+Build a **functional** test suite: real dispatch and orchestration through the project's normal entrypoint (subprocess or in-process server), with **every dependency outside the process** faked or stubbed. Tests must be isolated so they run in parallel.
 
 Each test must assert the **entire flow**:
 

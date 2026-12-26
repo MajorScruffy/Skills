@@ -81,26 +81,26 @@ Inject traits at seams when direct mocking is impractical; wire fakes via env or
 ## Go
 
 - `os/exec` for subprocess; `testing.M` + `TestMain` for global mock listener.
-- `httptest.Server` for session HTTP; `t.Setenv` (Go 1.17+) for per-test env.
-- Call log: append JSON lines from fake `RoundTripper` or wrapper structs; read in test via `t.TempDir()`.
-- `t.Parallel()` **off** for functional package by default.
+- `httptest.Server` for session HTTP; pass per-test env to `exec.Cmd` instead of `t.Setenv` so tests stay parallel-safe.
+- Call log: append JSON lines from fake `RoundTripper` or wrapper structs under `t.TempDir()`.
+- Keep `t.Parallel()` **on**; isolate mutable fake state per test (unique route prefix or workspace ID).
 
 ## Node / TypeScript
 
 - `child_process.spawn` with `env: { ...process.env, TEST_WORKSPACE }`.
-- `msw` or `nock` for HTTP; start listener in `beforeAll`, reset handlers in `afterEach`.
-- Call log: append from mock handlers or wrapper modules; assert ordered list in test teardown.
-- Vitest/Jest: `fileParallelism: false` or dedicated project for functional tests.
+- `msw` or `nock` for HTTP; start listener in `beforeAll` and scope handlers/state per test workspace.
+- Call log: append from mock handlers or wrapper modules under a per-test temp dir; assert ordered list in teardown.
+- Keep parallel execution **on** with isolated temp workspaces and env.
 
 ## Python
 
 - `subprocess.run` with `env=` merge; `pytest` session fixture for `HTTPServer` / `respx` mock.
 - Call log: wrapper around `requests`/`httpx` client or `@patch` targets writes JSONL under `tmp_path`.
-- `pytest -m functional --maxfail=1` with marker; `xdist` disabled for functional job.
+- Run with `pytest -m functional` (parallel-safe under `xdist` via per-test `tmp_path` and scoped mock state).
 
 ## HTTP services (binary or `uvicorn`/`node` server)
 
-Functional test still uses **subprocess** (start server in session fixture, or spawn via CLI `serve`):
+Use a subprocess (start server in session fixture or CLI `serve`) or an in-process server; prefer subprocess when startup wiring or CLI flags matter:
 
 | Surface | Identifier example |
 |---------|-------------------|
@@ -119,8 +119,5 @@ Identifier = **subscription or handler name** (e.g. `consume.order.created`). Dr
 # Example job name only — adapt to repo
 functional-tests:
   steps:
-    - run: cargo test --test functional -- --test-threads=1
-    # Fail if COVERAGE.md lists todo without allowlist
+    - run: cargo test --test functional
 ```
-
-Optional: script greps `COVERAGE.md` for `| todo |` or missing rows vs `COMMANDS.md`.

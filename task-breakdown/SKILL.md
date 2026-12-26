@@ -15,9 +15,9 @@ Turn a design into a task graph agents can implement independently — one task,
 
 ## Hard rules
 
-- **Vague input → `grill-me` first.** Do not invent architecture.
+- **Vague input → `grilling` first** (or ask the user to run `/grill-me`). Do not invent architecture.
 - **Planning only.** No code, branches, commits, PRs, or other agents.
-- **Write-once snapshot.** Do not reconcile inside this skill. Agents maintain `design.md` during implementation. Humans redirect agents when plans drift — 
+- **Write-once snapshot.** Do not reconcile inside this skill. Agents maintain `design.md` during implementation. Humans redirect agents when plans drift.
 - **Explore the codebase first.** Read similar features, tests, module boundaries, and `AGENTS.md` so `Touches` and pattern references are accurate.
 - **Write files directly** to `docs/plans/<feature-slug>/`. Human reviews and requests edits.
 
@@ -147,7 +147,7 @@ Checkbox acceptance criteria only. Every code task requires a unit-test criterio
 **Unblocks:** TASK-002, TASK-003
 
 #### When resolved
-1. Resolve via `grill-me` or chat; update `design.md`
+1. Resolve via `grilling` or chat; update `design.md`
 2. Human instructs agents to update dependent tasks
 3. Remove `[DECISION REQUIRED]` and fill in Implementation notes
 ```

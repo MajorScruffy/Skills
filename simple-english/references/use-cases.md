@@ -30,26 +30,10 @@ Mode: descriptive. Simple past only — a timeline in present perfect ("we have 
 
 STE bans hedges ("may have impacted") — the report states what is known and says "unknown" for the rest. This reads more honest because it is.
 
-## Commit messages and PR descriptions
+## See other skills
 
-Mode: descriptive body, imperative subject. Convention already matches STE: imperative subject line, plain past facts in the body. Apply the substitution table and the 25-word limit to the body. Delete "this PR aims to".
-
-## API changelogs and release notes
-
-Mode: descriptive. One entry, one change, one sentence where possible. "Breaking:" entries follow the warning pattern — command first: "Update your calls to `v2/users`. The `name` field split into `first_name` and `last_name`."
-
-## Instructions for AI agents (prompts, AGENTS.md, skills)
-
-Mode: procedural. A system prompt is a procedure executed by a reader with no ability to ask questions — the exact reader STE was designed for.
-
-- One instruction per sentence keeps rules independently quotable and hard to half-follow.
-- One word, one meaning prevents the model from treating "check", "verify", and "validate" as three different operations.
-- Condition-first ("If the build fails, stop") beats trailing conditions, which models drop.
-- No "should" — a model reads "should" as optional. Write "must" or delete the rule.
-
-## Support macros and status-page updates
-
-Mode: descriptive, 25-word limit. Non-native readers are the majority of many user bases. No "we sincerely apologize for any inconvenience this may have caused" — "The API was down for 18 minutes. Uploads made during this time were saved and will process today."
+- **PR descriptions, commit messages, chat replies, emails, and status updates:** use `writing`.
+- **Prompts, skills, `AGENTS.md`, and `CLAUDE.md`:** use `writing-for-agents`.
 
 ## Translation and localization prep
 

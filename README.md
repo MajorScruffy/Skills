@@ -1,7 +1,15 @@
 # Skills
 
-Personal catalog of agent skills. Each folder is one skill (`SKILL.md` plus any references, scripts, or licenses). Flat on purpose so Grok, Cursor, Gemini, and OpenCode can discover them.
+Personal catalog of agent skills. Each folder is one skill (`SKILL.md` plus any references, scripts, or licenses). Flat on purpose so Grok, OpenCode, Claude Code, Codex, and Antigravity (`agy`) can discover them.
 
-`/setup-dev-environment` runs `setup-dev-environment/scripts/setup.sh`: copies skills into `~/.grok/skills/<name>` and `~/.cursor/skills/<name>`, clones firstmate, pins Herdr, and installs the firstmate toolchain. Captain is Grok Build (`grok --trust` inside Herdr).
+Machine bootstrap and skill syncing live in `~/Work/Mac` (`~/Work/Mac/sync.sh apply` calls `~/Work/Mac/setup-dev-environment/scripts/install-skills.sh`).
 
 `grill-me` starts a `grilling` session. Keep both; do not replace `grill-me` with the older self-contained copy from GenesisRust.
+
+## Index
+
+- **Model-invoked (9):** `ast-grep`, `data-integrity`, `data-oriented`, `design-page`, `grilling`, `read-pdf`, `simple-english`, `writing`, `writing-for-agents`
+- **Hunts (5):** `10x-win-hunt`, `ci-wins`, `compute-wins`, `cost-wins`, `tool-call-wins`
+- **Reviews (3):** `review-code-quality`, `review-necessity`, `slop-audit`
+- **Planning & testing (4):** `grill-me`, `task-breakdown`, `to-questionnaire`, `functional-test-suite`
+- **Learning & context (2):** `teach`, `handoff`
