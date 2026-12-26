@@ -43,21 +43,64 @@ class ReadResult:
 # Order matters: more specific patterns run before generic number/amount sweeps.
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b")
-MASKED_CARD_RE = re.compile(r"(?:\*{4}|•{4}|X{4})(?:[\s-]?(?:\*{4}|•{4}|X{4})){1,2}[\s-]?\d{4}\b", re.IGNORECASE)
-CARD_CANDIDATE_RE = re.compile(r"(?<![A-Za-z0-9])(\d(?:[ -]?\d){14,18})(?![A-Za-z0-9])")
-GOV_ID_RE = re.compile(r"\b(?:\d{3}[-\s]\d{2}[-\s]\d{4}|\d{3}[-\s]\d{3}[-\s]\d{3})\b")
-PHONE_RE = re.compile(r"(?<!\d)(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}(?!\d)")
+CARD_CANDIDATE_RE = re.compile(r"(?<![A-Za-z0-9])(\d(?:[ -]?\d){12,18})(?![A-Za-z0-9])")
+GOV_ID_LABEL_RE = re.compile(
+    r"(?i)\b((?:s\.?[ \t]*i\.?[ \t]*n\.?|s\.?[ \t]*s\.?[ \t]*n\.?|"
+    r"social[ \t]+insurance(?:[ \t]+number|[ \t]+no\.?)?|"
+    r"social[ \t]+security(?:[ \t]+number|[ \t]+no\.?)?|"
+    r"num[eé]ro[ \t]+d['’]assurance[ \t]+sociale|nas)"
+    r"[ \t]*(?:no\.?|number|num|id|#)?[ \t]*[:#-]?[ \t]*)"
+    r"((?=[0-9*•Xx \t.-]*\d)(?:[*•Xx0-9]{3}(?:[-.]|[ \t]+)[*•Xx0-9]{2,3}(?:[-.]|[ \t]+)[*•Xx0-9]{3,4}|[*•Xx0-9]{9}))\b"
+)
+GOV_ID_RE = re.compile(
+    r"(?<![A-Za-z0-9.-])(?:"
+    r"\d{3}(?:-\d{2}-\d{4}|\.\d{2}\.\d{4}|[ \t]+\d{2}[ \t]+\d{4})"
+    r"|"
+    r"\d{3}(?:-\d{3}-\d{3}|\.\d{3}\.\d{3}|[ \t]+\d{3}[ \t]+\d{3})"
+    r"|"
+    r"(?:\*{3}|•{3}|[Xx]{3})(?:[-.]|[ \t]+)(?:\*{2,3}|•{2,3}|[Xx]{2,3})(?:[-.]|[ \t]+)\d{3,4}"
+    r")(?![A-Za-z0-9.-])"
+)
+PHONE_RE = re.compile(r"(?<!\d)(?:\+?1[-.\s]?)?(?:\(\d{3}\)[-.\s]?|\d{3}[-.\s])\d{3}[-.\s]\d{4}(?!\d)")
 CA_POSTAL_RE = re.compile(r"\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b", re.IGNORECASE)
 US_ZIP_RE = re.compile(r"\b\d{5}-\d{4}\b")
-LABELED_ACCOUNT_RE = re.compile(
-    r"(?i)\b((?:account|acct|card|client|customer|transit|routing|institution|inst|branch|folio|reference|ref)"
-    r"(?:\s*(?:no\.?|number|num|id|#))?\s*[:#]?\s*)"
-    r"([A-Z0-9][A-Z0-9\s-]{2,24}\d{2,})"
+
+_LABEL_SUFFIX = r"(?:[ \t]*(?:no\.?|number|num|id|#))?[ \t]*[:#]?[ \t]*"
+_LABEL_TOKEN = r"(?:[A-Z0-9*•/-]{1,24}(?:[ \t]+(?:\d{2,6}|[*•Xx]{2,4}|[A-Z0-9*•]{2,6}\d)){0,4})"
+_LAST4_VALUE = rf"((?=[A-Z0-9*• \t/-]*\d[A-Z0-9*• \t/-]*\d){_LABEL_TOKEN})"
+_SECRET_VALUE = rf"((?=[A-Z0-9*• \t/-]*\d){_LABEL_TOKEN})"
+
+# Account, card, and folio numbers are how a statement names the account. Keep the last four digits.
+LAST4_LABEL_RE = re.compile(rf"(?i)\b((?:folio|account|acct|card){_LABEL_SUFFIX}){_LAST4_VALUE}")
+# These labels are not the account key. Hide the whole value.
+SECRET_LABEL_RE = re.compile(
+    rf"(?i)\b((?:customer|client|institution|transit|routing|branch|reference|ref|inst|sin|ssn|tin|"
+    rf"tax[ \t]*id|member|user|iban|swift|bic|aba|wire|confirmation|conf|trace|auth(?:orization)?|approval)"
+    rf"{_LABEL_SUFFIX}){_SECRET_VALUE}"
 )
+BANK_CODE_LABEL_RE = re.compile(r"(?i)\b((?:swift|bic)\s*(?:code)?\s*[:#-]\s*)([A-Z0-9]{8,11})\b")
+NAME_LABEL_RE = re.compile(
+    r"(?im)\b((?:prepared[ \t]+for[ \t]*[:#-]?|"
+    r"(?:cardholder|account[ \t]*holder|account[ \t]*owner|client[ \t]*name|customer[ \t]*name|"
+    r"member[ \t]*name|holder[ \t]*name|primary[ \t]*cardholder|beneficiary)[ \t]*(?:name)?[ \t]*[:#-])[ \t]*)"
+    r"([^\n,;]{2,60}?)(?=$|\n|,|;|[ \t]{2,})"
+)
+DEAR_NAME_RE = re.compile(
+    r"(?im)(^[ \t]*Dear[ \t]+)([A-Z][A-Za-z.'-]+(?:[ \t]+[A-Z][A-Za-z.'-]+){0,3})([ \t]*[,:])"
+)
+_MASK_CHAR_RE = re.compile(r"[Xx*•]+")
+
 STREET_ADDRESS_RE = re.compile(
-    r"(?im)^\s*\d{1,6}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+"
-    r"(?:Street|St|Avenue|Ave|Boulevard|Blvd|Road|Rd|Drive|Dr|Lane|Ln|Way|Crescent|Cres|Court|Ct|Place|Pl|Terrace|Terr)\.?"
-    r"(?:\s*(?:,|#|\bApt\b|\bSuite\b|\bSte\b|\bUnit\b)[^\n]*)?$"
+    r"(?im)(?:^|(?<=[\s,;|]))"
+    r"(?:(?:Apt\.?|Apartment|Unit|Suite|Ste\.?)[ \t]*[A-Za-z0-9-]+[\s,-]+|\d{1,4}[A-Za-z]?[ \t]*-[ \t]*)?"
+    r"\d{1,6}[ \t]+[A-Za-z0-9.'-]+(?:[ \t]+[A-Za-z0-9.'-]+){0,4}[ \t]+"
+    r"(?:Street|St|Avenue|Ave|Boulevard|Blvd|Road|Rd|Drive|Dr|Lane|Ln|Way|Crescent|Cres|Court|Ct|Place|Pl|"
+    r"Terrace|Terr|Circle|Cir|Trail|Trl|Parkway|Pkwy|Square|Sq|Close|Gate|Path|Mews|Rue|Chemin|Ch|Boul|Av)\.?"
+    r"(?:[ \t]*,?[ \t]*(?:#|Apt\.?|Apartment|Suite|Ste\.?|Unit|Fl\.?|Floor)[ \t]*[A-Za-z0-9-]+)?"
+    r"(?=$|[\s,;|])"
+)
+PO_BOX_RE = re.compile(
+    r"(?i)\b(?:P\.?[ \t]*O\.?[ \t]*Box|Postal[ \t]+Box|Rural[ \t]+Route|R\.?[ \t]*R\.?)[ \t]*#?[ \t]*[A-Z0-9-]*\d[A-Z0-9-]*\b"
 )
 CURRENCY_AMOUNT_RE = re.compile(
     r"(?i)(?:[$€£¥]\s*-?\d[\d,]*(?:\.\d{2})?|-?\d[\d,]*\.\d{2}(?:\s*(?:CAD|USD|EUR|GBP|CR|DR))?|\b(?:CAD|USD|EUR|GBP)\s*-?\d[\d,]*(?:\.\d{2})?)"
@@ -132,33 +175,60 @@ def parse_pages_spec(spec: str | None, total_pages: int) -> list[int]:
     return selected
 
 
+def stars_last4(digits: str) -> str:
+    """Mask a full account or card number. The last four digits stay visible."""
+    return f"****{digits[-4:]}"
+
+
+def mask_labeled_account(raw: str) -> str:
+    """Keep a bank's own mask when it already shows only the last four digits."""
+    stripped = raw.strip()
+    if ISO_DATE_RE.fullmatch(stripped):
+        return raw
+    digits = re.sub(r"\D", "", raw)
+    if len(digits) < 4:
+        return "[REDACTED:ACCOUNT]"
+    leftover = re.sub(r"[\d\s-]+", "", raw)
+    if len(digits) == 4 and (leftover == "" or _MASK_CHAR_RE.fullmatch(leftover)):
+        return raw
+    return stars_last4(digits)
+
+
 def sanitize_text(
     text: str,
     custom_terms: list[str] | None = None,
     keep_amounts: bool = False,
 ) -> str:
-    """Redact financial identifiers, amounts, and PII from extracted PDF text."""
+    """Mask card and account numbers to the last four digits, and redact other identifiers, amounts, and PII."""
     result = text
     for term in custom_terms or ():
         result = re.sub(re.escape(term), "[REDACTED:CUSTOM]", result, flags=re.IGNORECASE)
 
     result = EMAIL_RE.sub("[REDACTED:EMAIL]", result)
     result = IBAN_RE.sub("[REDACTED:IBAN]", result)
-    result = MASKED_CARD_RE.sub("[REDACTED:CARD]", result)
 
     def _replace_card(match: re.Match[str]) -> str:
         digits = re.sub(r"[ -]", "", match.group(1))
-        if 15 <= len(digits) <= 19 and luhn_valid(digits):
-            return "[REDACTED:CARD]"
+        if 13 <= len(digits) <= 19 and luhn_valid(digits):
+            return stars_last4(digits)
         return match.group(0)
 
     result = CARD_CANDIDATE_RE.sub(_replace_card, result)
-    result = GOV_ID_RE.sub("[REDACTED:GOV_ID]", result)
+    result = GOV_ID_LABEL_RE.sub(lambda m: f"{m.group(1)}[REDACTED:GOV_ID]", result)
     result = PHONE_RE.sub("[REDACTED:PHONE]", result)
+    result = GOV_ID_RE.sub("[REDACTED:GOV_ID]", result)
     result = CA_POSTAL_RE.sub("[REDACTED:POSTAL]", result)
     result = US_ZIP_RE.sub("[REDACTED:POSTAL]", result)
+    result = PO_BOX_RE.sub("[REDACTED:ADDRESS]", result)
     result = STREET_ADDRESS_RE.sub("[REDACTED:ADDRESS]", result)
-    result = LABELED_ACCOUNT_RE.sub(lambda m: f"{m.group(1)}[REDACTED:ACCOUNT]", result)
+    result = NAME_LABEL_RE.sub(lambda m: f"{m.group(1)}[REDACTED:NAME]", result)
+    result = DEAR_NAME_RE.sub(lambda m: f"{m.group(1)}[REDACTED:NAME]{m.group(3)}", result)
+    result = LAST4_LABEL_RE.sub(lambda m: f"{m.group(1)}{mask_labeled_account(m.group(2))}", result)
+    result = SECRET_LABEL_RE.sub(
+        lambda m: m.group(0) if ISO_DATE_RE.fullmatch(m.group(2).strip()) else f"{m.group(1)}[REDACTED:ACCOUNT]",
+        result,
+    )
+    result = BANK_CODE_LABEL_RE.sub(lambda m: f"{m.group(1)}[REDACTED:ACCOUNT]", result)
     if not keep_amounts:
         result = CURRENCY_AMOUNT_RE.sub("[REDACTED:AMOUNT]", result)
 

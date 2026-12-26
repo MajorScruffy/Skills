@@ -1,6 +1,6 @@
 ---
 name: read-pdf
-description: Extract and read text from a PDF while automatically redacting financial identifiers, card/account numbers, amounts, and PII before exposing output to the agent. Use when debugging or inspecting PDF layout/text instead of raw pdftotext or unredacted Python scripts.
+description: Extract and read text from a PDF while masking card and account numbers to the last four digits and redacting other financial identifiers, amounts, and PII before exposing output to the agent. Use when debugging or inspecting PDF layout/text instead of raw pdftotext or unredacted Python scripts.
 ---
 
 # Read PDF (Sanitized)
@@ -38,6 +38,7 @@ Options:
 ## Output and safety rules
 
 - Returns a single JSON object with `status`, `warnings`, `errors`, `pages`, `truncated`, and `pagesContent` (`[{ "page": 1, "text": "..." }]`).
-- Automatically redacts card numbers, IBANs, labeled account/routing/reference numbers, government IDs (SIN/SSN), emails, phone numbers, postal codes, street addresses, long numbers, and currency amounts (preserving dates and headings).
+- Card numbers are masked to the last four digits (`****1234`). A value that is already masked, such as `XXXX XXXX XXXX 1234`, is left as printed. Labeled account, card, and folio numbers (including alphanumeric IDs) are masked the same way, so the account can still be identified.
+- IBANs, SWIFT/BIC codes, routing, transit, institution, client, member, tax/SIN/SSN, confirmation, and reference numbers, labeled holder/recipient names, emails, phone numbers, postal codes, street addresses (including multi-column lines and PO Boxes), other long numbers, and currency amounts are redacted. Dates and headings stay.
 - Password-protected PDFs fail closed with `PASSWORD_PROTECTED` and return no text.
 - Source PDFs are never modified, and no images or raw text files are written to disk.
