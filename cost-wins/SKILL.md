@@ -1,7 +1,6 @@
 ---
 name: cost-wins
-description: Cut spend and user wait, one measured PR per win.
-disable-model-invocation: true
+description: Cut spend and user wait, one measured PR per win. Use when the user asks for a cost hunt, to reduce cloud/database spend or waste, or /cost-wins.
 ---
 
 # Cost wins

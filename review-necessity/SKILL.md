@@ -1,7 +1,6 @@
 ---
 name: review-necessity
 description: Strict simplicity review. Ensures every change is written in its simplest form — fewest concepts, clearest shape, same behavior. Use after completing any implementation task, before marking work done, when reviewing diffs for unnecessary complexity, or when the user asks for a necessity review.
-disable-model-invocation: true
 ---
 
 # Review Necessity

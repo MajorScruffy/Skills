@@ -1,7 +1,6 @@
 ---
 name: ci-wins
-description: Make CI at least twice as fast and open a ranked set of PRs.
-disable-model-invocation: true
+description: Make CI at least twice as fast and open a ranked set of PRs. Use when the user asks for a CI speed hunt, to speed up CI workflows, or /ci-wins.
 ---
 
 # CI wins

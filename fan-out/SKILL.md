@@ -1,8 +1,7 @@
 ---
 name: fan-out
-description: Spawn a separate Rex tab and agent session for each actionable item in the previous message.
+description: Spawn a separate Rex tab and agent session for each actionable item in the previous message. Use only when the user asks to fan out items into separate tabs/sessions or invokes /fan-out.
 argument-hint: "Optional: item subset, agent CLI, directory, or extra instructions"
-disable-model-invocation: true
 ---
 
 # Fan out
@@ -23,7 +22,7 @@ Each spawned agent starts fresh with no conversation history. For every item, wr
 
 - The working directory path.
 - The exact task, constraints, and relevant file paths from the previous message.
-- For any skill, the explicit `Read <path>/SKILL.md and follow it for <cwd>.` instruction (skills with `disable-model-invocation: true` will not trigger automatically and may not expand as slash commands).
+- For any skill, the explicit `Read <path>/SKILL.md and follow it for <cwd>.` instruction so the spawned agent loads the right file even across CLIs.
 
 Done when each prompt stands on its own for an agent that has never seen this thread.
 

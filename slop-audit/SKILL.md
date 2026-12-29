@@ -1,7 +1,6 @@
 ---
 name: slop-audit
-description: Read the whole repo for generated junk and report what can go.
-disable-model-invocation: true
+description: Read the whole repo for generated junk and deliver a report without modifying files. Use when the user asks for a slop audit, a whole-repo dead/generated code report, or /slop-audit.
 ---
 
 # Slop audit

@@ -1,7 +1,6 @@
 ---
 name: compute-wins
-description: Find CPU, RAM, and compute bottlenecks and open a ranked set of PRs.
-disable-model-invocation: true
+description: Find CPU, RAM, and compute bottlenecks and open a ranked set of PRs. Use when the user asks for a compute bottleneck hunt, a build/CPU/RAM optimization pass, or /compute-wins.
 ---
 
 # Compute wins

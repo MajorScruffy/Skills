@@ -1,7 +1,6 @@
 ---
 name: 10x-win-hunt
-description: Hunt the runtime for a measured 10x win and open a ranked set of PRs.
-disable-model-invocation: true
+description: Hunt the runtime for a measured 10x win and open a ranked set of PRs. Use when the user asks for a 10x win hunt, a runtime performance hunt (startup, rendering, network, database, memory, background work), or /10x-win-hunt.
 ---
 
 # 10x win hunt

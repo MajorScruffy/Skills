@@ -6,7 +6,6 @@ description: >-
   with design.md and tasks.md. Use when the user asks for a task breakdown,
   agent implementation plan, decompose a feature, or break a design into tasks
   before parallel agent work.
-disable-model-invocation: true
 ---
 
 # Task Breakdown

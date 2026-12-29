@@ -1,7 +1,6 @@
 ---
 name: tool-call-wins
-description: Find slow agent tool calls and open a ranked set of PRs.
-disable-model-invocation: true
+description: Find slow agent tool calls and open a ranked set of PRs. Use when the user asks to hunt slow agent tool waits in the harness, or /tool-call-wins.
 ---
 
 # Tool call wins

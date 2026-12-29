@@ -2,7 +2,6 @@
 name: functional-test-suite
 description: >-
   Design and implement a mocked functional test suite for any invocable project surface (CLI, HTTP, workers, RPC). Discovers user-facing commands, spawns the real binary subprocess with shared session mocks, records external client calls, and asserts the full flow (exact mock interactions + complete user-visible results). Use when the user asks for functional tests, one test per command, mocked end-to-end tests, or @functional-test-suite.
-disable-model-invocation: true
 ---
 
 # Functional Test Suite
