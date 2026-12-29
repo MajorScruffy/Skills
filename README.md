@@ -13,3 +13,4 @@ Machine bootstrap and skill syncing live in `~/Work/Mac` (`~/Work/Mac/sync.sh ap
 - **Reviews (3):** `review-code-quality`, `review-necessity`, `slop-audit`
 - **Planning & testing (4):** `grill-me`, `task-breakdown`, `to-questionnaire`, `functional-test-suite`
 - **Learning & context (2):** `teach`, `handoff`
+- **Orchestration (1):** `fan-out`
