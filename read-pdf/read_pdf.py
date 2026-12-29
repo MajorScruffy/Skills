@@ -61,6 +61,22 @@ GOV_ID_RE = re.compile(
     r"(?:\*{3}|•{3}|[Xx]{3})(?:[-.]|[ \t]+)(?:\*{2,3}|•{2,3}|[Xx]{2,3})(?:[-.]|[ \t]+)\d{3,4}"
     r")(?![A-Za-z0-9.-])"
 )
+_CA_BN_PROGRAM = r"(?:RT|RC|RP|RM|RZ|RR)"
+_CA_BN_SEP = r"[ \t\u00a0-]*"
+_CA_BN9 = r"(?:\d{9}|\d{3}[ \t\u00a0-]\d{3}[ \t\u00a0-]\d{3}|\d{5}[ \t\u00a0-]\d{4})"
+CA_BN_PROGRAM_RE = re.compile(
+    rf"(?i)(?<![A-Za-z0-9$€£¥.,])({_CA_BN9}){_CA_BN_SEP}({_CA_BN_PROGRAM}){_CA_BN_SEP}(\d{{4}})(?![A-Za-z0-9]|\.\d|,\d)"
+)
+CA_BN_LABEL_RE = re.compile(
+    r"(?i)\b((?:cra[ \t\u00a0]+)?(?:business[ \t\u00a0]+(?:number|no\.?|id)|b\.?n\.?(?:[ \t\u00a0]*/[ \t\u00a0]*n\.?e\.?)?|"
+    r"num[eé]ro[ \t\u00a0]+d['’]entreprise|"
+    r"(?:gst(?:[ \t\u00a0]*[/\\-][ \t\u00a0]*hst)?|hst|tps(?:[ \t\u00a0]*[/\\-][ \t\u00a0]*tvh)?)"
+    r"(?:[ \t\u00a0]*(?:reg(?:istration|\.)?|account|acct|business|bn))?)"
+    r"(?:[ \t\u00a0]*\((?:bn|gst/hst|ne)\))?"
+    r"(?:[ \t\u00a0]*(?:no\.?|number|num|id|#))?[ \t\u00a0]*[:#-]?[ \t\u00a0]*)"
+    rf"({_CA_BN9})(?![A-Za-z0-9]|\.\d|,\d)"
+)
+CA_BN_MASKED_RE = re.compile(rf"^\*{{4}}\d{{4}}{_CA_BN_PROGRAM}\d{{4}}$", re.IGNORECASE)
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?1[-.\s]?)?(?:\(\d{3}\)[-.\s]?|\d{3}[-.\s])\d{3}[-.\s]\d{4}(?!\d)")
 CA_POSTAL_RE = re.compile(r"\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b", re.IGNORECASE)
 US_ZIP_RE = re.compile(r"\b\d{5}-\d{4}\b")
@@ -180,10 +196,15 @@ def stars_last4(digits: str) -> str:
     return f"****{digits[-4:]}"
 
 
+def mask_business_number(raw: str) -> str:
+    """Mask a 9-digit CRA Business Number to its last four digits."""
+    return stars_last4(re.sub(r"\D", "", raw))
+
+
 def mask_labeled_account(raw: str) -> str:
     """Keep a bank's own mask when it already shows only the last four digits."""
     stripped = raw.strip()
-    if ISO_DATE_RE.fullmatch(stripped):
+    if ISO_DATE_RE.fullmatch(stripped) or CA_BN_MASKED_RE.fullmatch(stripped):
         return raw
     digits = re.sub(r"\D", "", raw)
     if len(digits) < 4:
@@ -215,6 +236,11 @@ def sanitize_text(
 
     result = CARD_CANDIDATE_RE.sub(_replace_card, result)
     result = GOV_ID_LABEL_RE.sub(lambda m: f"{m.group(1)}[REDACTED:GOV_ID]", result)
+    result = CA_BN_PROGRAM_RE.sub(
+        lambda m: f"{mask_business_number(m.group(1))}{m.group(2).upper()}{m.group(3)}",
+        result,
+    )
+    result = CA_BN_LABEL_RE.sub(lambda m: f"{m.group(1)}{mask_business_number(m.group(2))}", result)
     result = PHONE_RE.sub("[REDACTED:PHONE]", result)
     result = GOV_ID_RE.sub("[REDACTED:GOV_ID]", result)
     result = CA_POSTAL_RE.sub("[REDACTED:POSTAL]", result)

@@ -178,6 +178,136 @@ class ReadPdfTests(unittest.TestCase):
         for secret in ["123-456-789", "123456789", "123  456  789", "123.45.6789", "123 45 6789", "XXX-XXX-789", "789"]:
             self.assertNotIn(secret, cleaned)
 
+    def test_cra_business_numbers_and_program_accounts(self):
+        text = "\n".join([
+            "123456789RT0001",
+            "123456789 RT 0001",
+            "123456789RT 0001",
+            "123456789 RT0001",
+            "123456789-RT-0001",
+            "123456789\u00a0RT\u00a00001",
+            "123456789rt0001",
+            "123456789RC0001",
+            "123456789 RC 0002",
+            "123456789RP0001",
+            "123456789 RP 0001",
+            "123456789RM0001",
+            "123456789 RM 0001",
+            "123456789RZ0001",
+            "123456789 RZ 0001",
+            "123456789RR0001",
+            "123456789 RR 0001",
+            "123 456 789 RT 0001",
+            "123-456-789 RC 0002",
+            "12345 6789 RP 0001",
+            "BN: 123456789",
+            "BN#123456789",
+            "BN-123456789RT0001",
+            "B.N.: 123 456 789",
+            "BN/NE: 123456789",
+            "Business Number: 123456789",
+            "Business Number (BN): 123456789RT0001",
+            "CRA Business Number: 123-456-789",
+            "Numéro d'entreprise: 123456789",
+            "GST/HST #: 123456789RT0001",
+            "GST/HST # 123456789 RT 0001",
+            "GST/HST Registration No.: 123456789",
+            "GST/HST Account # 123456789 RT 0001",
+            "GST #: 123456789",
+            "HST #: 123456789",
+            "TPS/TVH #: 123456789RT0001",
+            "Account: 123456789RT0001",
+            "Tax ID: 123456789 RT 0001",
+            "Reference ID: 123456789RT0001",
+            "SIN: 123-456-789",
+            "123-456-789",
+            "987654321",
+            "RR 2",
+            "Date: 2026-11-30",
+            "GST/HST: 2026-11-30",
+            "GST/HST (5%): $5.00",
+            "GST/HST: $12.34",
+            "HST 13%: $13.00",
+            "Total: $123456789.00",
+            "Balance: $1,234.56",
+        ])
+
+        expected_lines = [
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RT0001",
+            "****6789RC0001",
+            "****6789RC0002",
+            "****6789RP0001",
+            "****6789RP0001",
+            "****6789RM0001",
+            "****6789RM0001",
+            "****6789RZ0001",
+            "****6789RZ0001",
+            "****6789RR0001",
+            "****6789RR0001",
+            "****6789RT0001",
+            "****6789RC0002",
+            "****6789RP0001",
+            "BN: ****6789",
+            "BN#****6789",
+            "BN-****6789RT0001",
+            "B.N.: ****6789",
+            "BN/NE: ****6789",
+            "Business Number: ****6789",
+            "Business Number (BN): ****6789RT0001",
+            "CRA Business Number: ****6789",
+            "Numéro d'entreprise: ****6789",
+            "GST/HST #: ****6789RT0001",
+            "GST/HST # ****6789RT0001",
+            "GST/HST Registration No.: ****6789",
+            "GST/HST Account # ****6789RT0001",
+            "GST #: ****6789",
+            "HST #: ****6789",
+            "TPS/TVH #: ****6789RT0001",
+            "Account: ****6789RT0001",
+            "Tax ID: [REDACTED:ACCOUNT]",
+            "Reference ID: [REDACTED:ACCOUNT]",
+            "SIN: [REDACTED:GOV_ID]",
+            "[REDACTED:GOV_ID]",
+            "[REDACTED:NUMBER]",
+            "[REDACTED:ADDRESS]",
+            "Date: 2026-11-30",
+            "GST/HST: 2026-11-30",
+            "GST/HST (5%): [REDACTED:AMOUNT]",
+            "GST/HST: [REDACTED:AMOUNT]",
+            "HST 13%: [REDACTED:AMOUNT]",
+            "Total: [REDACTED:AMOUNT]",
+            "Balance: [REDACTED:AMOUNT]",
+        ]
+
+        cleaned = reader.sanitize_text(text)
+        self.assertEqual(cleaned.splitlines(), expected_lines)
+        self.assertEqual(reader.sanitize_text(cleaned), cleaned)
+
+        for secret in ["123456789", "12345", "123 456", "123-456", "987654321", "$5.00", "$12.34", "$13.00"]:
+            self.assertNotIn(secret, cleaned)
+
+        cleaned_keep = reader.sanitize_text(text, keep_amounts=True)
+        self.assertEqual(reader.sanitize_text(cleaned_keep, keep_amounts=True), cleaned_keep)
+        for line in [
+            "Date: 2026-11-30",
+            "GST/HST: 2026-11-30",
+            "GST/HST (5%): $5.00",
+            "GST/HST: $12.34",
+            "HST 13%: $13.00",
+            "Balance: $1,234.56",
+            "GST/HST # ****6789RT0001",
+            "****6789RR0001",
+        ]:
+            self.assertIn(line, cleaned_keep)
+        # Long unformatted decimal amount is not misclassified as a BN.
+        self.assertNotIn("****6789.00", cleaned_keep)
+
     def test_keep_amounts_and_page_selection_and_truncation(self):
         pdf = self.make_pdf("multi.pdf", ["Page 1 $10.00", "Page 2 $20.00", "Page 3 $30.00"])
         res = reader.read_pdf_sanitized(pdf, pages_spec="2-3", keep_amounts=True, max_chars=18)

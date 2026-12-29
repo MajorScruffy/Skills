@@ -38,6 +38,7 @@ Options:
 
 - Returns a single JSON object with `status`, `warnings`, `errors`, `pages`, `truncated`, and `pagesContent` (`[{ "page": 1, "text": "..." }]`).
 - Card numbers are masked to the last four digits (`****1234`). A value that is already masked, such as `XXXX XXXX XXXX 1234`, is left as printed. Labeled account, card, and folio numbers (including alphanumeric IDs) are masked the same way, so the account can still be identified.
+- Canadian Business Numbers (BNs) and program accounts (`RT`/`RC`/`RP`/`RM`/`RZ`/`RR`, spaced or unspaced, and labeled BN / Business Number / GST/HST values) are masked to the last four digits of the 9-digit BN plus any normalized program suffix (`****6789` or `****6789RT0001`).
 - IBANs, SWIFT/BIC codes, routing, transit, institution, client, member, tax/SIN/SSN, confirmation, and reference numbers, labeled holder/recipient names, emails, phone numbers, postal codes, street addresses (including multi-column lines and PO Boxes), other long numbers, and currency amounts are redacted. Dates and headings stay.
 - Password-protected PDFs fail closed with `PASSWORD_PROTECTED` and return no text.
 - Source PDFs are never modified, and no images or raw text files are written to disk.
